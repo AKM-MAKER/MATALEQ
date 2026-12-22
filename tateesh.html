@@ -1723,7 +1723,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.0';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.5';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
@@ -2385,7 +2385,7 @@ function ctRnd(a,b){return h2(a*12.9898+b*78.233,b*3.1+a*.7)}
   for(let t=0;t<mm;t++){const v=I[t];f[q++]=P[v*3]/32767*M.half[0]+M.cen[0];f[q++]=P[v*3+1]/32767*M.half[1]+M.cen[1];f[q++]=P[v*3+2]/32767*M.half[2]+M.cen[2];f[q++]=N[v*3]/127;f[q++]=N[v*3+1]/127;f[q++]=N[v*3+2]/127;f[q++]=C[v*3]/255;f[q++]=C[v*3+1]/255;f[q++]=C[v*3+2]/255;f[q++]=0}
   const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);
   CTM[k]={b:bf,n:mm,hx:Math.max(Math.abs(M.bb[0][0]),Math.abs(M.bb[1][0])),hz:Math.max(Math.abs(M.bb[0][2]),Math.abs(M.bb[1][2])),h:M.bb[1][1]};
-  if(/^b0\d$/.test(k)){const MU=[[1.15,.98,.8],[.88,.98,1.15],[1.15,.88,.82],[1.2,1.2,1.15],[.9,1.05,.9]];MU.forEach((u,vi)=>{const g=new Float32Array(f);for(let z=0;z<mm;z++){const o=z*10;g[o+6]=Math.min(1,g[o+6]*u[0]);g[o+7]=Math.min(1,g[o+7]*u[1]);g[o+8]=Math.min(1,g[o+8]*u[2])}const b2=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.bufferData(gl.ARRAY_BUFFER,g,gl.STATIC_DRAW);CTM[k+'~'+(vi+1)]=Object.assign({},CTM[k],{b:b2})})}
+  if(/^[bh]\d\d$/.test(k)){const MU=[[1.15,.98,.8],[.88,.98,1.15],[1.15,.88,.82],[1.2,1.2,1.15],[.9,1.05,.9]];MU.forEach((u,vi)=>{const g=new Float32Array(f);for(let z=0;z<mm;z++){const o=z*10;g[o+6]=Math.min(1,g[o+6]*u[0]);g[o+7]=Math.min(1,g[o+7]*u[1]);g[o+8]=Math.min(1,g[o+8]*u[2])}const b2=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.bufferData(gl.ARRAY_BUFFER,g,gl.STATIC_DRAW);CTM[k+'~'+(vi+1)]=Object.assign({},CTM[k],{b:b2})})}
   await new Promise(r=>setTimeout(r,30))}}
  CTRDY0=true;tryLM()}catch(e){console.warn('city',e)}})();
 
@@ -2394,13 +2394,13 @@ const BILLS=[],CITYLM=[],CITYPOI=[];
 const SAND=[[.86,.79,.64],[.91,.88,.80],[.79,.69,.55],[.72,.73,.75],[.88,.82,.7],[.66,.58,.48],[.93,.92,.9],[.82,.74,.62]];
 const GLASSC=[.13,.19,.25],ASPH=[.19,.19,.2],PADC=[.6,.58,.53],LINEY=[.95,.78,.15];
 const PLANK={
- qtf:{core:['props','london','resid','night','bpack','flat'],rest:['pitch','mosque','mosque','mosque','hosp','hosp2','hj','hj','pst','sch1','sch2','fire','gas1','gas','cityh','pharm','pharm','cityh','arab','arab','arab','athens','mosque','hj','gas','arab','pharm']},
- dmm:{core:['props','london','resid','night','bpack','flat','london','resid','london','london','resid','night','bpack','flat'],rest:['pitch','mosque','mosque','mosque','mosque','hosp','hosp2','hj','hj','hj','pst','pst','sch1','sch2','fire','fire','gas1','gas','pharm','pharm','pharm','arab','arab','athens','hosp','mosque']},
- sfw:{core:['props','london','resid','night','bpack','flat','london','resid','london','london','resid','night'],rest:['pitch','mosque','mosque','mosque','mosque','mosque','hosp','hosp2','hj','hj','hj','pst','pst','sch1','sch1','sch2','fire','fire','gas1','gas','gas1','pharm','pharm','pharm','arab','arab','arab','athens','cityh','hosp2','hj','mosque','sch2','gas','arab','pharm','fire']},
- jbl:{core:['props','london','resid','night','bpack','flat','london'],rest:['pitch','hosp','mosque','mosque','mosque','hj','pst','sch2','sch1','fire','gas','gas1','cityh','athens','pharm','arab','arab','hj','hosp2','arab']},
- khb:{core:['props','london','resid','night','bpack','flat','london','resid','london','london','resid'],rest:['pitch','mosque','mosque','mosque','hosp','hj','hj','pst','sch1','sch2','gas1','gas','pharm','fire','arab','athens','cityh','pharm']},
- ahs:{core:['castle','cityh'],rest:['mosque','mosque','mosque','mosque','arab','arab','arab','arab','arab','arab','arab','athens','pharm','hj','sch1','sch2','gas1','hosp2','pst','fire','pitch','mosque','arab','arab','cityh','pharm','hj']},
- uqr:{core:['flat','london'],rest:['mosque','mosque','pharm','hj','hj','gas1','gas','cityh','fire','arab','arab','arab','sch1','pst','pitch','hosp2','athens','arab']}};
+ qtf:{core:['props','sk2','resid','night','bpack','flat'],rest:['pitch','field','court','vb','mosque','mosque','mosque','hosp','hosp2','hj','hj','pst','sch1','sch2','fire','gas1','gas','cityh','pharm','pharm','cityh','arab','arab','arab','athens','mosque','hj','gas','arab','pharm']},
+ dmm:{core:['props','sk4','resid','night','bpack','flat','sk1','resid','sk3','sk0','resid','night','bpack','flat'],rest:['pitch','field','court','vb','mosque','mosque','mosque','mosque','hosp','hosp2','hj','hj','hj','pst','pst','sch1','sch2','fire','fire','gas1','gas','pharm','pharm','pharm','arab','arab','athens','hosp','mosque']},
+ sfw:{core:['props','sk2','resid','night','bpack','flat','sk4','resid','sk1','sk3','resid','night'],rest:['pitch','field','court','vb','mosque','mosque','mosque','mosque','mosque','hosp','hosp2','hj','hj','hj','pst','pst','sch1','sch1','sch2','fire','fire','gas1','gas','gas1','pharm','pharm','pharm','arab','arab','arab','athens','cityh','hosp2','hj','mosque','sch2','gas','arab','pharm','fire']},
+ jbl:{core:['props','sk0','resid','night','bpack','flat','sk2'],rest:['pitch','field','court','vb','hosp','mosque','mosque','mosque','hj','pst','sch2','sch1','fire','gas','gas1','cityh','athens','pharm','arab','arab','hj','hosp2','arab']},
+ khb:{core:['props','sk4','resid','night','bpack','flat','sk1','resid','sk3','sk0','resid'],rest:['pitch','field','court','vb','mosque','mosque','mosque','hosp','hj','hj','pst','sch1','sch2','gas1','gas','pharm','fire','arab','athens','cityh','pharm']},
+ ahs:{core:['castle','cityh'],rest:['mosque','mosque','mosque','mosque','arab','arab','arab','arab','arab','arab','arab','athens','pharm','hj','sch1','sch2','gas1','hosp2','pst','fire','field','vb','mosque','arab','arab','cityh','pharm','hj']},
+ uqr:{core:['flat','sk2'],rest:['mosque','mosque','pharm','hj','hj','gas1','gas','cityh','fire','arab','arab','arab','sch1','pst','court','vb','hosp2','athens','arab']}};
 function planOf(c){ // landmark plan: 'i,j' -> kind ; core kinds go to blocks nearest the centre
  const P=PLANK[c.id]||{core:[],rest:['mosque','pst']},nx=Math.max(2,Math.floor(2*c.hx/72)),nz=Math.max(2,Math.floor(2*c.hz/72)),B=[];
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const d=Math.hypot(i+.5-nx/2,(j+.5-nz/2)*nx/nz);B.push({k:i+','+j,d:d+ctRnd(i*7+c.x,j*3+c.z)*1.1})}
@@ -2408,10 +2408,10 @@ function planOf(c){ // landmark plan: 'i,j' -> kind ; core kinds go to blocks ne
  const R=B.slice(q).map(b=>({b,r:ctRnd(b.b?0:0,0)}));const rest=B.slice(q);
  // spread the rest: every 2nd block (keeps room for ordinary lots), deterministic order
  let n=0;for(let t=0;t<rest.length&&n<P.rest.length;t++){const b=rest[(t*5+3)%rest.length];if(out[b.k]||ctRnd(t,c.x)<.38)continue;out[b.k]=P.rest[n++]} 
- {const TK=['london','resid','night','bpack','flat'];let u=0;for(const b of B){if(out[b.k])continue;if(ctRnd(b.d*9+c.z,c.x+u)<(c.id==='sfw'?.16:.1)){out[b.k]=TK[(u++)%TK.length]}}}
+ {const TK=['sk3','london','sk1','resid','sk0','night','sk4','bpack','sk2','flat'];let u=0;for(const b of B){if(out[b.k])continue;if(ctRnd(b.d*9+c.z,c.x+u)<(c.id==='sfw'?.16:.1)){out[b.k]=TK[(u++)%TK.length]}}}
  return out}
-const LMN={pitch:'⚽ ملعب كرة',castle:'🏰 قلعة',mosque:'🕌 مسجد',hosp:'🏥 مستشفى',hosp2:'🏥 مستشفى',hj:'🍔 مطعم هنقري جاكس',pst:'🚓 مركز الشرطة',sch1:'🏫 مدرسة',sch2:'🏫 مدرسة',fire:'🚒 الدفاع المدني',gas1:'⛽ محطة بنزين',gas:'⛽ محطة بنزين',cityh:'🏛️ البلدية',pharm:'💊 صيدلية',props:'🏙️ مجمع الأبراج',arab:'🏡 فيلا',athens:'🎓 مجمع تعليمي',resid:'🏙️ أبراج سكنية',london:'🏢 ناطحة سحاب',night:'🏙️ وسط البلد',bpack:'🏙️ وسط البلد',flat:'🏢 مبنى'};
-const FITK=new Set(['pitch','castle','sch1','sch2','fire','gas1','gas','cityh','pharm','props','arab','athens','resid','london','night','bpack','flat','hosp2']);const TALLK=new Set(['resid','london','night','bpack','flat','props']);
+const LMN={sk0:'🏢 ناطحة سحاب',sk1:'🏢 ناطحة سحاب',sk2:'🏢 ناطحة سحاب',sk3:'🏢 ناطحة سحاب',sk4:'🏢 ناطحة سحاب',pitch:'⚽ ملعب كرة',field:'⚽ ملعب كرة ومركز',court:'⚽ ملعب مصغر',vb:'🏐 ملعب طائرة',castle:'🏰 قلعة',mosque:'🕌 مسجد',hosp:'🏥 مستشفى',hosp2:'🏥 مستشفى',hj:'🍔 مطعم هنقري جاكس',pst:'🚓 مركز الشرطة',sch1:'🏫 مدرسة',sch2:'🏫 مدرسة',fire:'🚒 الدفاع المدني',gas1:'⛽ محطة بنزين',gas:'⛽ محطة بنزين',cityh:'🏛️ البلدية',pharm:'💊 صيدلية',props:'🏙️ مجمع الأبراج',arab:'🏡 فيلا',athens:'🎓 مجمع تعليمي',resid:'🏙️ أبراج سكنية',london:'🏢 ناطحة سحاب',night:'🏙️ وسط البلد',bpack:'🏙️ وسط البلد',flat:'🏢 مبنى'};
+const FITK=new Set(['field','court','vb','sk0','sk1','sk2','sk3','sk4','pitch','castle','sch1','sch2','fire','gas1','gas','cityh','pharm','props','arab','athens','resid','london','night','bpack','flat','hosp2']);const TALLK=new Set(['sk0','sk1','sk2','sk3','sk4','resid','london','night','bpack','flat','props']);
 const PARK={fire:['v_fire','v_fire'],hosp:['v_amb','v_amb'],hosp2:['v_amb','v_amb'],pst:['v_pol2','c_pol3'],sch1:['v_sbus','v_sbus'],sch2:['v_sbus'],cityh:['c_gcl','c_rolls'],gas1:['v_tow'],gas:['v_serv'],pharm:['c_audi']};
 const XB=[],XC={B:XB,x:0,z:0,hx:1e9,hz:1e9};
 function buildCity(c,ci){
@@ -2437,14 +2437,15 @@ function buildCity(c,ci){
   m.box(cx,Y+.12,cz,bx1-bx0,.24,bz1-bz0,kind?[.66,.64,.58]:PADC);
   if(kind){CITYLM.push({k:kind,x:cx,z:cz,y:Yb,yaw:((i+j+ci)%4)*Math.PI/2,c:ci,bx:[bx0,bx1,bz0,bz1]});if(kind!=='hj')CITYPOI.push({x:cx,z:cz,n:LMN[kind]+' '+c.n.replace('مدينة ','').replace('بلدة ',''),k:kind});continue}
   // palms on sidewalk edges
-  for(const[px,pz]of[[bx0+1.2,bz0+1.2],[bx1-1.2,bz0+1.2],[bx0+1.2,bz1-1.2],[bx1-1.2,bz1-1.2],[cx,bz0+1.2],[cx,bz1-1.2]]){if(ctRnd(px,pz)<.4)continue;const hh=5.5+ctRnd(pz,px)*2.5;md.cyl(px,Yb,pz,.22,.15,hh,6,[.42,.3,.2]);md.sph(px,Yb+hh,pz,2.6,.9,2.6,2,7,[.22,.45,.18],0,true,[.17,.38,.15])}
+  for(const[px,pz]of[[bx0+1.2,bz0+1.2],[bx1-1.2,bz0+1.2],[bx0+1.2,bz1-1.2],[bx1-1.2,bz1-1.2],[cx,bz0+1.2],[cx,bz1-1.2]]){if(ctRnd(px,pz)<.4){const r2=ctRnd(pz+2,px+9);if(r2<.7&&(c.PR=c.PR||[]).length<110){const q=ctRnd(px*3,pz*7);c.PR.push({x:px,z:pz,y:Yb,k:q<.3?'pr_light':q<.45?'pr_tree':q<.55?'pr_tree2':q<.65?'pr_bench':q<.73?'pr_shrub':q<.8?'pr_cone':q<.85?'pr_stop':q<.89?'pr_street':q<.93?'pr_tl':q<.96?'pr_lcurve':q<.98?'pr_dump':['pr_truck1','pr_truck2','pr_truck3'][Math.floor(q*1000)%3]})}continue}const hh=5.5+ctRnd(pz,px)*2.5;md.cyl(px,Yb,pz,.22,.15,hh,6,[.42,.3,.2]);md.sph(px,Yb+hh,pz,2.6,.9,2.6,2,7,[.22,.45,.18],0,true,[.17,.38,.15])}
   // lots
   const bw=bx1-bx0,bd=bz1-bz0,rowsZ=bd>46?2:1,cols=Math.max(2,Math.round(bw/22));
   for(let rz=0;rz<rowsZ;rz++)for(let k=0;k<cols;k++){
    const lw=(bw-6)/cols,ld=(bd-6)/rowsZ,lx=bx0+3+k*lw+lw/2,lz=bz0+3+rz*ld+ld/2,rn=ctRnd(lx,lz);if(rn<.07)continue;
    let fl;if(rr<.3)fl=5+Math.floor(ctRnd(lz,lx)*5);else if(rr<.62)fl=3+Math.floor(ctRnd(lz,lx)*3);else fl=1+Math.floor(ctRnd(lz,lx)*2);
    const w=lw-(fl<3?7:3)-ctRnd(lx,3)*2,d=ld-(fl<3?7:3)-ctRnd(3,lz)*2,hgt=fl*3.2+.6,col=SAND[Math.floor(ctRnd(lx+1,lz+2)*SAND.length)];
-   if(fl>=3&&rr>.1&&ctRnd(lx+11,lz+3)<.3){(c.BM=c.BM||[]).push({x:lx,z:lz,w:w,d:d,yaw:(rowsZ===2&&rz===0)?Math.PI:0,k:'b0'+Math.floor(ctRnd(lz+2,lx+5)*10),y:Yb});c.B.push({x0:lx-w/2,x1:lx+w/2,z0:lz-d/2,z1:lz+d/2});continue}
+   if(fl>=3&&rr>.1&&ctRnd(lx+11,lz+3)<.5){(c.BM=c.BM||[]).push({x:lx,z:lz,w:w,d:d,yaw:(rowsZ===2&&rz===0)?Math.PI:0,k:'b'+('0'+Math.floor(ctRnd(lz+2,lx+5)*24)).slice(-2),y:Yb});c.B.push({x0:lx-w/2,x1:lx+w/2,z0:lz-d/2,z1:lz+d/2});continue}
+   if(fl<3&&rr>.45&&ctRnd(lx+7,lz+9)<.6){(c.BM=c.BM||[]).push({x:lx,z:lz,w:lw-5,d:ld-5,yaw:(rowsZ===2&&rz===0)?Math.PI:0,k:'h'+('0'+Math.floor(ctRnd(lz+4,lx+8)*21)).slice(-2),y:Yb});c.B.push({x0:lx-(lw-5)/2,x1:lx+(lw-5)/2,z0:lz-(ld-5)/2,z1:lz+(ld-5)/2});continue}
    m.box(lx,Yb+hgt/2,lz,w,hgt,d,col);
    m.box(lx,Yb+hgt+.3,lz,w+.5,.6,d+.5,[col[0]*.82,col[1]*.82,col[2]*.82]);
    if(fl>=4&&rn>.5)md.cyl(lx+w*.25,Yb+hgt+.6,lz,1.1,1.1,1.6,6,[.7,.7,.72]);
@@ -2523,6 +2524,7 @@ function buildLandmarks(){LMI.length=0;XB.length=0;for(const L of CITYLM){const 
   const pk=PARK[k];if(pk)pk.forEach((id,q)=>{const pm=CTM[id];if(!pm)return;const px=L.bx[0]-1.15,pz=(L.bx[2]+L.bx[3])/2-6+q*12;LMI.push({m:pm,x:px,y:L.y-.24+.12,z:pz,yaw:0,r:6,lim:110,M:Mx.rotY(0,[px,c.y+.12,pz])});c.B.push({x0:px-1.1,x1:px+1.1,z0:pz-2.4,z1:pz+2.4})})}
  // mid-rise shop buildings replacing some procedural lots
  for(const c of CITIES){if(!c.BM)continue;for(const b of c.BM){const vv=Math.floor(ctRnd(b.x,b.z)*6),mt=CTM[b.k+'~'+vv]||CTM[b.k];if(!mt)continue;const sc=Math.min(b.w/(2*mt.hx),b.d/(2*mt.hz),1.7);LMI.push({m:mt,x:b.x,y:b.y,z:b.z,yaw:b.yaw,r:Math.max(mt.hx,mt.hz,mt.h)*sc+4,lim:ISLOW?160:230,M:Mx.rotY(b.yaw,[b.x,b.y,b.z],sc)})}}
+ for(const c of CITIES){if(!c.PR)continue;for(const b of c.PR){const mt=CTM[b.k];if(!mt)continue;const yw=ctRnd(b.x,b.z)*6.28,big=b.k.indexOf('tree')>0||b.k.indexOf('truck')>0;LMI.push({m:mt,x:b.x,y:b.y,z:b.z,yaw:yw,r:Math.max(mt.hx,mt.hz,mt.h)+2,lim:big?(ISLOW?70:110):(ISLOW?55:85),M:Mx.rotY(yw,[b.x,b.y,b.z])})}}
  // ---- shop & restaurant branches inside the cities ----
  try{makeBranches()}catch(e){console.warn('branches',e)}
  // heritage fort on open land
@@ -2593,14 +2595,14 @@ window.mapTap=function(fx,fy){const wx=fx*WS*2-WS,wz=fy*WS*2-WS;let best=null,bd
 setTimeout(()=>{const e=document.getElementById('bootv');if(e)e.remove()},50);
 
 // ---------- living city: traffic + pedestrians ----------
-const NEWC=['c_audi','c_gcl','c_fort','c_endv','c_def','c_hum','c_must','c_gtr','c_sup','c_rolls','c_por','c_thar','c_leg','c_pol3','v_taxi','v_taxi','v_bus','v_sbus','v_amb','v_garb','v_post','v_serv','v_tow','v_fire','v_pol2'],PEDK=['p_n00','p_n05','p_n07','p_n09','p_n10','p_n11'];
+const NEWC=['c_audi','c_gcl','c_fort','c_endv','c_def','c_hum','c_must','c_gtr','c_sup','c_rolls','c_por','c_thar','c_leg','c_pol3','v_taxi','v_taxi','v_bus','v_sbus','v_amb','v_garb','v_post','v_serv','v_tow','v_fire','v_pol2'],PEDK=['ag','p_n00','p_n05','p_n07','ag','p_n09','p_n10','p_n11','ag'];
 const TRCARS=['bashir','yahya','hmarhoon','hsadiq','hashem','wanet','regal','explorer','hilux','asadiq'];
 const PEDM=(()=>{const mk=(th)=>{const m=new MB();m.cyl(0,.55,0,.3,.26,1.15,8,th);m.box(-.12,.28,0,.14,.56,.16,[.15,.13,.12]);m.box(.12,.28,0,.14,.56,.16,[.15,.13,.12]);m.box(-.38,1.2,0,.12,.6,.14,th);m.box(.38,1.2,0,.12,.6,.14,th);m.sph(0,1.86,0,.16,.19,.16,3,8,[.78,.58,.42]);m.sph(0,1.98,0,.2,.12,.2,2,8,[.96,.96,.94],0,true,[.85,.1,.1]);return m.build()};return[mk([.95,.95,.92]),mk([.88,.84,.76]),mk([.72,.74,.78])]})();
 const GENC=[];
 function initLife(c){c.T=[];c.PD=[];const n=ISLOW?10:16,m=ISLOW?14:26;
  for(let i=0;i<n;i++){const ax=i%2,k=1+Math.floor(ctRnd(i,c.x)*(ax?c.nx-1:c.nz-1)),dir=ctRnd(c.z,i)<.5?-1:1;const line=ax?c.x0+k*c.PX:c.z0+k*c.PX;const len=ax?c.nz*c.PX:c.nx*c.PX,p=(ax?c.z0:c.x0)+ctRnd(i,c.z)*len;
   c.T.push({ax,k,dir,p,sp:7+ctRnd(i,5)*4,id:(ctRnd(i+9,c.z)<.6?NEWC[Math.floor(ctRnd(i,c.x+c.z)*NEWC.length)]:TRCARS[Math.floor(ctRnd(i,c.x+c.z)*TRCARS.length)]),x:0,z:0,yaw:0,ws:0,stop:0,init:false})}
- for(let i=0;i<m;i++){const k=1+Math.floor(ctRnd(i+30,c.x)*(c.nx-1));c.PD.push({x:c.x0+k*c.PX+(i%2?7.5:-7.5),z:c.z0+ctRnd(i,c.z)*c.nz*c.PX,dir:i%2?1:-1,ph:ctRnd(i,2)*6,m:i%9,sp:1.0+ctRnd(i,9)*.5,z0:c.z0+PXC(c),z1:c.z0+c.nz*c.PX-PXC(c)})}}
+ for(let i=0;i<m;i++){const k=1+Math.floor(ctRnd(i+30,c.x)*(c.nx-1));c.PD.push({x:c.x0+k*c.PX+(i%2?7.5:-7.5),z:c.z0+ctRnd(i,c.z)*c.nz*c.PX,dir:i%2?1:-1,ph:ctRnd(i,2)*6,m:i%12,sp:1.0+ctRnd(i,9)*.5,z0:c.z0+PXC(c),z1:c.z0+c.nz*c.PX-PXC(c)})}}
 function PXC(c){return 14}
 function lifeTick(dt){for(const c of CITIES){if(!c.x0||!c.mesh)continue;const px=G.foot?G.foot.x:car.x,pz=G.foot?G.foot.z:car.z;if(Math.abs(px-c.x)>c.hx+260||Math.abs(pz-c.z)>c.hz+260)continue;if(!c.T)initLife(c);
   const x1=c.x0+c.nx*c.PX,z1=c.z0+c.nz*c.PX;
@@ -2623,7 +2625,7 @@ function lifeTick(dt){for(const c of CITIES){if(!c.x0||!c.mesh)continue;const px
 function lifeDraw(){const ex=CULLEYE[0],ez=CULLEYE[2];gl.uniform1f(P3.u.uSpec,.5);
  for(const c of CITIES){if(!c.T)continue;if(Math.abs(ex-c.x)>c.hx+300||Math.abs(ez-c.z)>c.hz+300)continue;
   for(const t of c.T){if(Math.hypot(t.x-ex,t.z-ez)>(ISLOW?150:220))continue;const g=GLC[t.id];if(!sphereVis(CULLF,t.x,c.y+1,t.z,4))continue;const f=[Math.sin(t.yaw),0,Math.cos(t.yaw)],l=[f[2],0,-f[0]],pos=[t.x,c.y+.12,t.z];gl.uniform1f(P3.u.uSpec,.9);const NM=CTM[t.id];if(NM)drawMesh(NM,Mx.basis(l,[0,1,0],f,pos));else if(g&&g.st){drawMesh(g.st,Mx.basis(l,[0,1,0],f,pos));try{glcWheels(t.id,pos,l,[0,1,0],f,t.ws,0)}catch(e){}}}
-  for(const d of c.PD){if(!d.init||Math.hypot(d.x-ex,d.z-ez)>130)continue;const bob=Math.abs(Math.sin(d.ph))*.05;gl.uniform1f(P3.u.uSpec,.2);drawMesh((d.m>=3&&CTM[PEDK[d.m-3]])||PEDM[d.m%3],Mx.rotY(d.ax?(d.dir>0?Math.PI/2:-Math.PI/2):(d.dir>0?0:Math.PI),[d.x,c.y+.24+bob,d.z]))}}}
+  for(const d of c.PD){if(!d.init||Math.hypot(d.x-ex,d.z-ez)>130)continue;const bob=Math.abs(Math.sin(d.ph))*.05;gl.uniform1f(P3.u.uSpec,.2);{const pm=(d.m>=3&&CTM[PEDK[d.m-3]])||PEDM[d.m%3];drawMesh(pm,Mx.rotY(d.ax?(d.dir>0?Math.PI/2:-Math.PI/2):(d.dir>0?0:Math.PI),[d.x,c.y+(pm===CTM.ag?0:.24)+bob,d.z]))}}}}
 {const _et=extraTick;extraTick=function(dt,ts){_et(dt,ts);try{lifeTick(dt)}catch(e){}}}
 {const _es=extraStatic;extraStatic=function(U,I){_es(U,I);try{const ex=CULLEYE[0],ez=CULLEYE[2];
  for(const S of SHOPBLD){if(Math.hypot(S.x-ex,S.z-ez)>Math.min(CULLFAR,700)||!sphereVis(CULLF,S.x,S.y+4,S.z,16))continue;const mt=CTRDY&&CTM[S.bk];
@@ -2640,12 +2642,20 @@ function lifeDraw(){const ex=CULLEYE[0],ez=CULLEYE[2];gl.uniform1f(P3.u.uSpec,.5
 {const _olb=ownerList;ownerList=function(){const o=_olb(),px=G.foot?G.foot.x:car.x,pz=G.foot?G.foot.z:car.z;return o.filter(w=>!(w.s&&w.s.br)||Math.hypot(w.x-px,w.z-pz)<(ISLOW?55:80))}}
 setTimeout(()=>{try{ROADBM=roadBills()}catch(e){console.warn(e)}},0);
 // ---------- football pitches with live players ----------
-{const _es=extraStatic;let _n=-1;extraStatic=function(U,I){_es(U,I);try{if(!CTRDY||!BALLM)return;if(_n!==LMI.length){_n=LMI.length;PITCHES.length=0;for(const l of LMI)if(l.m===CTM.pitch)PITCHES.push(l)}
+{const _es=extraStatic;let _n=-1;const PC={pitch:{cx:0,cz:0,ax:10.5,az:21,dy:.03,n:10},field:{cx:0,cz:20,ax:17,az:8.5,dy:.55,n:10},court:{cx:-2.2,cz:5.8,ax:3.3,az:5.2,dy:.05,n:6},vb:{n:0,dy:.02}};
+extraStatic=function(U,I){_es(U,I);try{if(!CTRDY)return;if(_n!==LMI.length){_n=LMI.length;PITCHES.length=0;for(const l of LMI)for(const k in PC)if(CTM[k]&&l.m===CTM[k]){l.pk=k;PITCHES.push(l)}}
  if(!PITCHES.length)return;const ex=CULLEYE[0],ez=CULLEYE[2],t=performance.now()/1000;
- for(const P of PITCHES){if(Math.hypot(P.x-ex,P.z-ez)>(ISLOW?100:150))continue;const cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),sc=P.sc||1;gl.uniform1f(U.uSpec,.2);
-  const pos=(i,tt)=>{const ph=tt*(.34+.025*(i%3))+i*1.9,lx=Math.sin(ph)*(i<5?9:12)*sc,lz=Math.cos(ph*.8+i)*21*sc;return[P.x+lx*cy+lz*sy,P.z-lx*sy+lz*cy]};
-  for(let i=0;i<10;i++){const mdl=CTM[PEDK[i%6]];if(!mdl)continue;const a=pos(i,t),b=pos(i,t+.15),yw=Math.atan2(b[0]-a[0],b[1]-a[1]);drawMesh(mdl,Mx.rotY(yw,[a[0],P.y+.06+Math.abs(Math.sin(t*9+i))*.09,a[1]]))}
-  const a0=pos(2,t+.3);const bx=a0[0]+Math.sin(t*2)*1.6,bz=a0[1]+Math.cos(t*2)*1.6;gl.uniform1f(U.uSpec,.5);drawMesh(BALLM,Mx.rotY(0,[bx,P.y+.2+Math.abs(Math.sin(t*5))*.35,bz]))}
+ for(const P of PITCHES){if(Math.hypot(P.x-ex,P.z-ez)>(ISLOW?100:150))continue;const cfg=PC[P.pk],cy=Math.cos(P.yaw),sy=Math.sin(P.yaw),sc=P.sc||1;gl.uniform1f(U.uSpec,.2);
+  const W=(lx,lz)=>[P.x+lx*sc*cy+lz*sc*sy,P.z-lx*sc*sy+lz*sc*cy];
+  if(P.pk==='vb'){
+   const pl=[[-3,-4.5,'fa',0],[2.5,-4,'fa',1],[-2.5,4.5,'fb',2],[3,4,'fb',3]];
+   for(const[lx,lz,tm,i]of pl){const mdl=CTM[tm+'i'];if(!mdl)continue;const w=W(lx,lz);drawMesh(mdl,Mx.rotY(P.yaw+(lz<0?0:Math.PI),[w[0],P.y+cfg.dy+Math.max(0,Math.sin(t*3+i*1.7))*.35,w[1]]))}
+   const bm=CTM.ball_v;if(bm){const ph=t*1.1,w=W(-.3,Math.cos(ph)*5.5);gl.uniform1f(U.uSpec,.5);drawMesh(bm,Mx.rotY(t*3,[w[0],P.y+.4+Math.abs(Math.sin(ph))*3.6,w[1]],.5))}
+   continue}
+  const pos=(i,tt)=>{const ph=tt*(.34+.025*(i%3))+i*1.9,lx=cfg.cx+Math.sin(ph)*cfg.ax*(i<5?.85:1),lz=cfg.cz+Math.cos(ph*.8+i)*cfg.az;return W(lx,lz)};
+  const h=cfg.n>>1;
+  for(let i=0;i<cfg.n;i++){const a=pos(i,t),b=pos(i,t+.15),dx=b[0]-a[0],dz=b[1]-a[1],yw=Math.atan2(dx,dz),sp=Math.hypot(dx,dz)/.15,tm=i<h?'fa':'fb',fr=sp<.8?'i':Math.floor(((t*1.15+i*.37)%.9333)/.9333*8)%8,mdl=CTM[tm+fr]||CTM[PEDK[i%6]];if(!mdl)continue;drawMesh(mdl,Mx.rotY(yw,[a[0],P.y+cfg.dy,a[1]]))}
+  const a0=pos(2,t+.3),bs=P.pk==='court'?.6:1.6,bx=a0[0]+Math.sin(t*2)*bs,bz=a0[1]+Math.cos(t*2)*bs,bm=CTM.ball_s||BALLM;gl.uniform1f(U.uSpec,.5);drawMesh(bm,Mx.rotY(t*4,[bx,P.y+cfg.dy+.3+Math.abs(Math.sin(t*5))*.35,bz],bm===BALLM?1:.55))}
  }catch(e){}}}
 
 // ===== v17.2: full-screen interactive map (drag, pinch zoom, 360 rotate, tap = destination) =====
