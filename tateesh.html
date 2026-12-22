@@ -157,6 +157,7 @@ body.pad>.ov{display:none!important}
 
 /* v17.8: top texts visible */
 #mission{top:46px!important;font-size:12px!important;max-width:44%!important;padding:4px 12px!important;background:rgba(20,30,24,.78)!important;border-width:1.5px!important}#mission b{font-size:12px!important}
+#padHost #tp{z-index:400!important;background:rgba(10,14,12,.97)!important;overflow:auto;align-items:flex-start!important}#padHost #tp .bx{width:100%;max-height:100%;overflow:auto;padding:10px;color:#fff}
 </style></head><body><div id="bootv" style="position:fixed;inset:0;z-index:99999;background:#1b1a14;color:#f2d98d;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 22px system-ui,sans-serif;direction:rtl;gap:14px"><div style="font-size:56px">🏜️</div><div>جاري تحميل تطعيس الكشتة…</div><div style="font-size:14px;opacity:.7">أول مرة تأخذ شوي</div></div><canvas id="gl"></canvas><canvas id="hud"></canvas>
 <div id="dash"><svg id="dwheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#2a2420" stroke-width="20"/><circle cx="100" cy="100" r="86" fill="none" stroke="#4a3f36" stroke-width="3"/><rect x="92" y="14" width="16" height="30" rx="4" fill="#c9a24a"/><path d="M16 100h56M128 100h56M100 128v60" stroke="#2a2420" stroke-width="14" stroke-linecap="round"/><circle cx="100" cy="100" r="22" fill="#2a2420" stroke="#4a3f36" stroke-width="3"/></svg></div>
 <div id="tl"><div class="ctl sm" id="bMenu">☰</div><div class="ctl sm" id="bCam">🎥</div><div class="ctl sm" id="bSm">🛞</div><div class="ctl sm" id="bHorn">📯</div><div class="ctl sm" id="bCine">🎬</div><div class="ctl sm" id="bFix">🔧</div><div class="ctl sm" id="bPhoto" style="display:none">📸</div></div>
@@ -1682,7 +1683,7 @@ function flagDraw(rt,lum){const t=performance.now()/1000,ey=G.eye||[car.x,car.y+
 
 // ===== TV remote: TV runs the game, phone is the controller (QR) =====
 const TVP='mtq-tv-',PADQ=new URLSearchParams(location.search).get('pad');
-const PADBTN=['bShop','bWalk','bBoard','bOff','bDal','bDiff','bTow','bHorn','bCam','bSm','bFix','bPhoto','bCine','gD','gR','bNit','bMenu'];
+const PADBTN=['bShop','bWalk','bBoard','bOff','bDal','bDiff','bTow','bHorn','bCam','bSm','bFix','bPhoto','bCine','gD','gR','bNit','bMenu','bTools','bRadio','bNext','bSnap'];
 let TV=null,PD=null;
 function tapEl(el){if(!el)return;for(const t of['pointerdown','pointerup'])el.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1}))}
 const _toastO=toast;toast=function(t,ms){_toastO(t,ms);try{if(TV&&TV.conn&&TV.conn.open)TV.conn.send({t:'toast',x:t})}catch(e){}};
@@ -1719,11 +1720,11 @@ class Link{constructor(room,side,onmsg,onstate){this.room=room;this.side=side;th
 // connection object with the same shape the old code used
 class RConn{constructor(link){this.link=link;this.open=false;this.h={};this.peer='x'}on(e,f){(this.h[e]=this.h[e]||[]).push(f)}emit(e,a){(this.h[e]||[]).forEach(f=>f(a))}send(d){if(this.open)this.link.send(d)}close(){if(this.open){this.open=false;try{this.link.send({t:'bye'})}catch(e){}this.emit('close')}}}
 function tvStart(){if(TV&&TV.link)try{TV.link.close()}catch(e){}
- const code=String(1000+Math.floor(Math.random()*9000))+Math.random().toString(36).slice(2,6);TV={link:null,code,conn:null,last:'',lastS:''};let shown=false,rc=null,seen=0;
+ let code=null;try{code=localStorage.getItem('tvRoom')}catch(_){}if(!code||!/^\d{4}[a-z0-9]{4}$/.test(code)){code=String(1000+Math.floor(Math.random()*9000))+Math.random().toString(36).slice(2,6).padEnd(4,'x');try{localStorage.setItem('tvRoom',code)}catch(_){}}TV={link:null,code,conn:null,last:'',lastS:''};let shown=false,rc=null,seen=0;
  const mk=()=>{const c=new RConn(TV.link);c.open=true;c.on('close',()=>{if(TV.conn===c){TV.conn=null;document.body.classList.remove('tv');_toastO('انقطع الريموت 📱',2500)}});return c};
  TV.link=new Link(code,'tv',m=>{seen=Date.now();if(m.t==='hello'){if(!TV.conn){const c=mk();TV.conn=c;c.on('data',tvRecv);document.body.classList.add('tv');$('#tvov').classList.remove('on');_toastO('📱 الريموت متصل ✅',2500);TV.last='';TV.lastS=''}TV.link.send({t:'welcome'})}
    else if(m.t==='bye'){if(TV.conn)TV.conn.close()}else if(TV.conn)TV.conn.emit('data',m)},n=>{if(n>0&&!shown){shown=true;tvShowQR(code)}});
- setInterval(()=>{if(TV.conn&&Date.now()-seen>9000)TV.conn.close()},3000);
+ setInterval(()=>{if(TV.conn&&Date.now()-seen>25000)TV.conn.close();else if(TV.conn)TV.link.send({t:'ka'})},3000);
  setTimeout(()=>{if(!shown)_toastO('ما قدرت أتصل بخدمة الريموت — تأكد من النت',3000)},8000)}
 function tvShowQR(code){const url=location.href.split('#')[0].split('?')[0]+'?pad='+code;$('#tvUrl').textContent=url;$('#tvCode').textContent=code;const im=$('#tvQR');im.style.display='';im.onerror=()=>{im.style.display='none'};im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(url);$('#tvov').classList.add('on')}
 function tvRecv(d){try{if(d.t==='in'){inp.gas=d.g;inp.brake=d.b;inp.hb=d.h;inp.left=d.l;inp.right=d.r;if(d.sm==='wheel'){G.smode='wheel';G.wheelAng=d.w}else if(G.smode==='wheel'&&d.sm)G.smode='arrows'}
@@ -1731,8 +1732,8 @@ function tvRecv(d){try{if(d.t==='in'){inp.gas=d.g;inp.brake=d.b;inp.hb=d.h;inp.l
  else if(d.t==='fact'){const e=$('#fact').children[d.i];if(e)e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))}
  else if(d.t==='tap'){const e=document.querySelector('[data-ri="'+d.i+'"]');if(e){audioInit();e.click()}}
  else if(d.t==='txt'){const e=document.querySelector('[data-ri="'+d.i+'"]');if(e&&'value' in e){e.value=d.v;e.dispatchEvent(new Event('input',{bubbles:true}))}}}catch(e){console.error(e)}}
-function tvPush(){if(!TV||!TV.conn||!TV.conn.open)return;const ovs=[...document.querySelectorAll('.ov.on')].filter(e=>e.id!=='tvov'),top=ovs[ovs.length-1];let html='',id='';
- if(top){top.querySelectorAll('.chip,.tg,.btn,button,.hc,#tabs b,.swt,.row b,input').forEach((e,i)=>{e.dataset.ri=i});html=top.outerHTML;id=top.id}
+function tvPush(){if(!TV||!TV.conn||!TV.conn.open)return;const ovs=[...document.querySelectorAll('.ov.on,#tp.on')].filter(e=>e.id!=='tvov'),top=ovs[ovs.length-1];let html='',id='';
+ if(top){top.querySelectorAll('.chip,.tg,.btn,button,.hc,#tabs b,.swt,.row b,input,.tb,.bt,.pb').forEach((e,i)=>{e.dataset.ri=i});html=top.outerHTML;id=top.id}
  if(html!==TV.last){TV.last=html;TV.conn.send({t:'ov',id,html})}
  const vis={};for(const i of PADBTN){const e=$('#'+i);vis[i]=e?(getComputedStyle(e).display!=='none'?1:0):0}
  const s={t:'st',vis,foot:!!G.foot,fact:$('#fact').innerHTML,gear:G.gear,txt:$('#mTxt').textContent,spd:$('#spd').textContent,sm:G.smode,run:G.run?1:0,dis:!!(G.nearShop)};const sj=JSON.stringify(s);if(sj!==TV.lastS){TV.lastS=sj;TV.conn.send(s)}}
@@ -1741,10 +1742,11 @@ setInterval(()=>{try{tvPush()}catch(e){}},250);
 function padInit(code){window.PADMODE=true;document.body.classList.add('pad');$('#gl').style.display='none';$('#hud').style.display='none';const host=document.createElement('div');host.id='padHost';document.body.appendChild(host);
  const st=document.createElement('div');st.id='padSt';st.textContent='📱 جاري الاتصال بالتلفزيون…';document.body.appendChild(st);
  {let done=false,tries=0,seen=0;const c=new RConn(null);PD={link:null,conn:c,last:''};
-  const L=new Link(code,'pad',m=>{seen=Date.now();if(m.t==='welcome'){if(!done){done=true;c.open=true;st.textContent='✅ متصل بالتلفزيون — أنت الريموت';st.style.opacity=1;setTimeout(()=>{st.style.opacity=.35},2500);padLoop()}}else if(m.t==='bye'){c.open=false;done=false;st.style.opacity=1;st.textContent='التلفزيون قطع الاتصال'}else padRecv(m)},n=>{if(!done)st.textContent=n>0?'📡 وصلت للخدمة — أبحث عن التلفزيون…':'⏳ أتصل بخدمة الريموت…'});
+  const L=new Link(code,'pad',m=>{seen=Date.now();if(m.t==='welcome'){c.open=true;if(!done){done=true;st.textContent='✅ متصل بالتلفزيون — أنت الريموت';st.style.opacity=1;setTimeout(()=>{st.style.opacity=.35},2500);padLoop()}}else if(m.t==='bye'){c.open=false;done=false;st.style.opacity=1;st.textContent='التلفزيون قطع الاتصال'}else padRecv(m)},n=>{if(!done)st.textContent=n>0?'📡 وصلت للخدمة — أبحث عن التلفزيون…':'⏳ أتصل بخدمة الريموت…'});
   c.link=L;PD.link=L;
-  const hello=()=>{if(done&&Date.now()-seen>9000){done=false;c.open=false;st.style.opacity=1;st.textContent='📡 انقطع — أعيد الاتصال…'}if(!done){tries++;L.send({t:'hello'});if(tries>12&&tries%6===0)st.textContent='⏳ ما لقيت التلفزيون بعد — تأكد إن اللعبة مفتوحة عليه وإن الرمز جديد ('+L.up()+' خادم)'}else if(Math.random()<.5)L.send({t:'ping'})};
-  setInterval(hello,1500);hello()}
+  let kick=0;const hello=()=>{const age=Date.now()-seen;if(done&&age>20000){st.style.opacity=1;st.textContent='⚠️ الاتصال ضعيف… أعيد الاتصال (خوادم '+L.up()+'/'+L.cl.length+')';if(Date.now()-kick>15000){kick=Date.now();for(const x of L.cl)try{x.ws&&x.ws.close()}catch(_){}}L.send({t:'hello'})}else if(done){st.textContent='✅ متصل — خوادم '+L.up()+'/'+L.cl.length+' · آخر رد '+Math.round(age/1000)+'ث'}if(!done){tries++;L.send({t:'hello'});if(tries>12&&tries%6===0)st.textContent='⏳ ما لقيت التلفزيون بعد — تأكد إن اللعبة مفتوحة عليه وإن الرمز جديد ('+L.up()+' خادم)'}else L.send({t:'ping'})};
+  setInterval(hello,1500);hello();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;for(const x of L.cl){if(!x.ws||x.ws.readyState>1){x.ok=false;x.open()}}L.send({t:'hello'})})}
+ {const tl=$('#tl');if(tl)for(const[id,ic]of[['bTools','🎛️'],['bRadio','📻'],['bNext','⏭'],['bSnap','📸']]){if($('#'+id))continue;const d=document.createElement('div');d.className='ctl sm';d.id=id;d.textContent=ic;tl.appendChild(d)}}
  for(const i of PADBTN){const e=$('#'+i);if(!e)continue;e.addEventListener('pointerdown',ev=>{if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'ev',id:i});if(i==='bSm'){return}ev.stopImmediatePropagation();ev.preventDefault();e.classList.add('on');setTimeout(()=>e.classList.remove('on'),120);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true)}
  const fa=$('#fact');fa.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.ctl');if(!b)return;const i=[...fa.children].indexOf(b);if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'fact',i});try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true);
  host.addEventListener('click',ev=>{const e=ev.target.closest('[data-ri]');if(!e)return;if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'tap',i:+e.dataset.ri});try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
@@ -1752,7 +1754,7 @@ function padInit(code){window.PADMODE=true;document.body.classList.add('pad');$(
 function padLoop(){if(window._pl)return;window._pl=1;let last='';setInterval(()=>{if(!PD||!PD.conn||!PD.conn.open)return;const w=G.smode==='wheel'?G.wheelAng:0,s=JSON.stringify({g:inp.gas,b:inp.brake,h:inp.hb,l:inp.left||(inp.key.ArrowLeft?1:0),r:inp.right||(inp.key.ArrowRight?1:0),sm:G.smode,w:Math.round(w)});if(s!==last||Math.random()<.1){last=s;PD.conn.send({t:'in',...JSON.parse(s)})}},50)}
 function padRecv(d){if(d.t==='ov'){const h=$('#padHost');h.innerHTML=d.html||''}
  else if(d.t==='toast'){_toastO(d.x,1800);try{navigator.vibrate&&/اصطدم|💥/.test(d.x)&&navigator.vibrate(60)}catch(_){}}
- else if(d.t==='st'){for(const i in d.vis){const e=$('#'+i);if(e&&i!=='bNit'&&i!=='bHorn'&&i!=='bCam'&&i!=='bSm'&&i!=='bFix'&&i!=='bMenu'&&i!=='gD'&&i!=='gR')e.style.display=d.vis[i]?'flex':'none'}
+ else if(d.t==='st'){for(const i in d.vis){const e=$('#'+i);if(e&&i!=='bTools'&&i!=='bRadio'&&i!=='bNext'&&i!=='bSnap'&&i!=='bNit'&&i!=='bHorn'&&i!=='bCam'&&i!=='bSm'&&i!=='bFix'&&i!=='bMenu'&&i!=='gD'&&i!=='gR')e.style.display=d.vis[i]?'flex':'none'}
   document.body.classList.toggle('foot',d.foot);$('#fact').innerHTML=d.fact;$('#mTxt').textContent=d.txt;$('#spd').textContent=d.spd;$('#gD').classList.toggle('sel',d.gear==='D');$('#gR').classList.toggle('sel',d.gear==='R');$('#bBrk').textContent=d.foot?'رجوع':'فرامل'}}
 if(PADQ)padInit(PADQ);
 if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEventListener('click',()=>$('#tvov').classList.remove('on'))}
@@ -1762,7 +1764,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.9';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.11';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
