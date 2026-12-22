@@ -1723,7 +1723,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.5';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.6';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
@@ -2435,7 +2435,7 @@ function buildCity(c,ci){
   const bx0=x0+i*PX+hwX(i),bx1=x0+(i+1)*PX-hwX(i+1),bz0=z0+j*PX+hwZ(j),bz1=z0+(j+1)*PX-hwZ(j+1),cx=(bx0+bx1)/2,cz=(bz0+bz1)/2;
   const kind=plan[i+','+j],rr=Math.hypot(cx-c.x,cz-c.z)/dmax;
   m.box(cx,Y+.12,cz,bx1-bx0,.24,bz1-bz0,kind?[.66,.64,.58]:PADC);
-  if(kind){CITYLM.push({k:kind,x:cx,z:cz,y:Yb,yaw:((i+j+ci)%4)*Math.PI/2,c:ci,bx:[bx0,bx1,bz0,bz1]});if(kind!=='hj')CITYPOI.push({x:cx,z:cz,n:LMN[kind]+' '+c.n.replace('مدينة ','').replace('بلدة ',''),k:kind});continue}
+  if(kind){const MAPK={props:'sk3',london:'sk1'};CITYLM.push({k:MAPK[kind]||kind,x:cx,z:cz,y:Yb,yaw:((i+j+ci)%4)*Math.PI/2,c:ci,bx:[bx0,bx1,bz0,bz1]});if(kind!=='hj')CITYPOI.push({x:cx,z:cz,n:LMN[kind]+' '+c.n.replace('مدينة ','').replace('بلدة ',''),k:kind});continue}
   // palms on sidewalk edges
   for(const[px,pz]of[[bx0+1.2,bz0+1.2],[bx1-1.2,bz0+1.2],[bx0+1.2,bz1-1.2],[bx1-1.2,bz1-1.2],[cx,bz0+1.2],[cx,bz1-1.2]]){if(ctRnd(px,pz)<.4){const r2=ctRnd(pz+2,px+9);if(r2<.7&&(c.PR=c.PR||[]).length<110){const q=ctRnd(px*3,pz*7);c.PR.push({x:px,z:pz,y:Yb,k:q<.3?'pr_light':q<.45?'pr_tree':q<.55?'pr_tree2':q<.65?'pr_bench':q<.73?'pr_shrub':q<.8?'pr_cone':q<.85?'pr_stop':q<.89?'pr_street':q<.93?'pr_tl':q<.96?'pr_lcurve':q<.98?'pr_dump':['pr_truck1','pr_truck2','pr_truck3'][Math.floor(q*1000)%3]})}continue}const hh=5.5+ctRnd(pz,px)*2.5;md.cyl(px,Yb,pz,.22,.15,hh,6,[.42,.3,.2]);md.sph(px,Yb+hh,pz,2.6,.9,2.6,2,7,[.22,.45,.18],0,true,[.17,.38,.15])}
   // lots
