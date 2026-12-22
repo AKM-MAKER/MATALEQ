@@ -1689,7 +1689,7 @@ const _toastO=toast;toast=function(t,ms){_toastO(t,ms);try{if(TV&&TV.conn&&TV.co
 // ---------- TV side
 function tvStart(){netLoad(ok=>{if(!ok)return _toastO('ما قدرت أتصل بالخدمة — تأكد من النت',2500);if(TV&&TV.peer)try{TV.peer.destroy()}catch(e){}
  const code=String(1000+Math.floor(Math.random()*9000)),pr=new Peer(TVP+code,PCFG);TV={peer:pr,code,conn:null,last:'',lastS:''};
- pr.on('open',()=>tvShowQR(code));pr.on('error',e=>{if(e.type==='unavailable-id'){tvStart()}else _toastO('خطأ اتصال: '+e.type,2500)});
+ pr.on('open',()=>tvShowQR(code));pr.on('disconnected',()=>{try{pr.reconnect()}catch(_){}});pr.on('error',e=>{if(e.type==='unavailable-id'){tvStart()}else _toastO('خطأ اتصال: '+e.type,2500)});
  pr.on('connection',c=>{if(TV.conn)try{TV.conn.close()}catch(_){}TV.conn=c;c.on('open',()=>{document.body.classList.add('tv');$('#tvov').classList.remove('on');_toastO('📱 الريموت متصل ✅',2500);TV.last='';TV.lastS=''});c.on('data',tvRecv);c.on('close',()=>{if(TV.conn===c){TV.conn=null;document.body.classList.remove('tv');_toastO('انقطع الريموت 📱',2500)}})})})}
 function tvShowQR(code){const url=location.href.split('#')[0].split('?')[0]+'?pad='+code;$('#tvUrl').textContent=url;$('#tvCode').textContent=code;const im=$('#tvQR');im.style.display='';im.onerror=()=>{im.style.display='none'};im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(url);$('#tvov').classList.add('on')}
 function tvRecv(d){try{if(d.t==='in'){inp.gas=d.g;inp.brake=d.b;inp.hb=d.h;inp.left=d.l;inp.right=d.r;if(d.sm==='wheel'){G.smode='wheel';G.wheelAng=d.w}else if(G.smode==='wheel'&&d.sm)G.smode='arrows'}
@@ -1707,8 +1707,12 @@ setInterval(()=>{try{tvPush()}catch(e){}},250);
 function padInit(code){window.PADMODE=true;document.body.classList.add('pad');$('#gl').style.display='none';$('#hud').style.display='none';const host=document.createElement('div');host.id='padHost';document.body.appendChild(host);
  const st=document.createElement('div');st.id='padSt';st.textContent='📱 جاري الاتصال بالتلفزيون…';document.body.appendChild(st);
  netLoad(ok=>{if(!ok){st.textContent='ما قدرت أتصل — تأكد من النت';return}const pr=new Peer(undefined,PCFG);PD={peer:pr,conn:null,last:''};
-  pr.on('open',()=>{const c=pr.connect(TVP+code,{reliable:true});PD.conn=c;setTimeout(()=>{if(!c.open)st.textContent='ما قدرت أوصل للتلفزيون ⏳ — جرّب نفس الواي فاي أو أعد فتح اللعبة بالتلفزيون وامسح الرمز الجديد'},15000);c.on('open',()=>{st.textContent='✅ متصل بالتلفزيون — أنت الريموت';setTimeout(()=>{st.style.opacity=.35},2500);padLoop()});c.on('data',padRecv);c.on('close',()=>{st.style.opacity=1;st.textContent='انقطع الاتصال — افتح الرابط من جديد'});c.on('error',()=>{st.textContent='تعذر الاتصال بالرمز '+code})});
-  pr.on('error',e=>{st.textContent='خطأ: '+e.type+' — تأكد من الرمز '+code})});
+  let tries=0,done=false;const say=t=>{if(!done){st.style.opacity=1;st.textContent=t}};
+  const go=()=>{if(done)return;tries++;say('📡 أبحث عن التلفزيون… محاولة '+tries+' (الرمز '+code+')');const c=pr.connect(TVP+code,{reliable:true});PD.conn=c;
+   const to=setTimeout(()=>{if(!c.open&&!done){let s='';try{s=c.peerConnection?c.peerConnection.iceConnectionState:'؟'}catch(_){}say('⏳ ما وصلت للتلفزيون (حالة الشبكة: '+s+') — أعيد المحاولة…');try{c.close()}catch(_){}if(tries<8)setTimeout(go,1500);else say('❌ تعذر الوصول للتلفزيون بعد 8 محاولات (حالة الشبكة: '+s+'). أعد فتح اللعبة بالتلفزيون وامسح الرمز الجديد.')}},9000);
+   c.on('open',()=>{done=true;clearTimeout(to);st.textContent='✅ متصل بالتلفزيون — أنت الريموت';st.style.opacity=1;setTimeout(()=>{st.style.opacity=.35},2500);padLoop()});c.on('data',padRecv);c.on('close',()=>{if(done){st.style.opacity=1;st.textContent='انقطع الاتصال — افتح الرابط من جديد'}});c.on('error',x=>{say('تعذر الاتصال: '+(x&&x.type||''))})};
+  pr.on('open',()=>{say('✅ وصلت للخدمة — أبحث عن التلفزيون…');go()});pr.on('disconnected',()=>{try{pr.reconnect()}catch(_){}});
+  pr.on('error',e=>{if(e.type==='peer-unavailable'&&!done&&tries<8){say('التلفزيون ما ظهر بعد… أعيد المحاولة ('+tries+')');setTimeout(go,2000)}else say('خطأ: '+e.type+' — تأكد من الرمز '+code)})});
  for(const i of PADBTN){const e=$('#'+i);if(!e)continue;e.addEventListener('pointerdown',ev=>{if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'ev',id:i});if(i==='bSm'){return}ev.stopImmediatePropagation();ev.preventDefault();e.classList.add('on');setTimeout(()=>e.classList.remove('on'),120);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true)}
  const fa=$('#fact');fa.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.ctl');if(!b)return;const i=[...fa.children].indexOf(b);if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'fact',i});try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true);
  host.addEventListener('click',ev=>{const e=ev.target.closest('[data-ri]');if(!e)return;if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'tap',i:+e.dataset.ri});try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
@@ -1726,7 +1730,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.7';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.8';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
