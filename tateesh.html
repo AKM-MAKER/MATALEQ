@@ -1687,10 +1687,44 @@ let TV=null,PD=null;
 function tapEl(el){if(!el)return;for(const t of['pointerdown','pointerup'])el.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1}))}
 const _toastO=toast;toast=function(t,ms){_toastO(t,ms);try{if(TV&&TV.conn&&TV.conn.open)TV.conn.send({t:'toast',x:t})}catch(e){}};
 // ---------- TV side
-function tvStart(){netLoad(ok=>{if(!ok)return _toastO('ما قدرت أتصل بالخدمة — تأكد من النت',2500);if(TV&&TV.peer)try{TV.peer.destroy()}catch(e){}
- const code=String(1000+Math.floor(Math.random()*9000)),pr=new Peer(TVP+code,PCFG);TV={peer:pr,code,conn:null,last:'',lastS:''};
- pr.on('open',()=>tvShowQR(code));pr.on('disconnected',()=>{try{pr.reconnect()}catch(_){}});pr.on('error',e=>{if(e.type==='unavailable-id'){tvStart()}else _toastO('خطأ اتصال: '+e.type,2500)});
- pr.on('connection',c=>{if(TV.conn)try{TV.conn.close()}catch(_){}TV.conn=c;c.on('open',()=>{document.body.classList.add('tv');$('#tvov').classList.remove('on');_toastO('📱 الريموت متصل ✅',2500);TV.last='';TV.lastS=''});c.on('data',tvRecv);c.on('close',()=>{if(TV.conn===c){TV.conn=null;document.body.classList.remove('tv');_toastO('انقطع الريموت 📱',2500)}})})})}
+
+// ---------- relay link (MQTT over WebSocket) : works through any NAT / different networks ----------
+class MQ{constructor(url,onmsg,onstate){this.url=url;this.onmsg=onmsg;this.onstate=onstate;this.ok=false;this.subs=[];this.dead=false;this.pid=1;this.open()}
+ open(){if(this.dead)return;let ws;try{ws=new WebSocket(this.url,'mqtt')}catch(e){return this.retry()}ws.binaryType='arraybuffer';this.ws=ws;
+  ws.onopen=()=>{const id='mtq'+Math.random().toString(36).slice(2,10);this.tx(0x10,[...MQ.s('MQTT'),4,2,0,30,...MQ.s(id)])};
+  ws.onmessage=ev=>this.rx(new Uint8Array(ev.data));ws.onclose=ws.onerror=()=>{if(this.ws!==ws)return;this.ws=null;this.setOk(false);clearInterval(this.pt);this.retry()}}
+ retry(){if(this.dead)return;clearTimeout(this.rt);this.rt=setTimeout(()=>this.open(),2500)}
+ setOk(v){if(this.ok!==v){this.ok=v;this.onstate&&this.onstate()}}
+ static s(t){const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b]}
+ static len(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+ tx(h,body){if(!this.ws||this.ws.readyState!==1)return false;const a=new Uint8Array([h,...MQ.len(body.length),...body]);try{this.ws.send(a)}catch(e){return false}return true}
+ sub(t){if(!this.subs.includes(t))this.subs.push(t);if(this.ok)this.tx(0x82,[this.pid>>8,this.pid&255,...MQ.s(t),0]),this.pid=this.pid%60000+1}
+ pub(t,str){const p=new TextEncoder().encode(str);if(!this.ok)return false;return this.tx(0x30,[...MQ.s(t),...p])}
+ rx(u){this.buf=this.buf?new Uint8Array([...this.buf,...u]):u;let b=this.buf;while(b.length>=2){let i=1,m=1,rl=0,d;do{if(i>=b.length)return;d=b[i++];rl+=(d&127)*m;m*=128}while(d&128);if(b.length<i+rl)break;const body=b.subarray(i,i+rl),ty=b[0]>>4;
+   if(ty===2){this.setOk(true);for(const t of this.subs){this.tx(0x82,[this.pid>>8,this.pid&255,...MQ.s(t),0]);this.pid=this.pid%60000+1}clearInterval(this.pt);this.pt=setInterval(()=>this.tx(0xC0,[]),20000)}
+   else if(ty===3){const tl=(body[0]<<8)|body[1],topic=new TextDecoder().decode(body.subarray(2,2+tl));let off=2+tl;if((b[0]>>1)&3)off+=2;try{this.onmsg(topic,new TextDecoder().decode(body.subarray(off)))}catch(e){console.error(e)}}
+   b=b.subarray(i+rl)}this.buf=b.length?new Uint8Array(b):null}
+ close(){this.dead=true;clearInterval(this.pt);clearTimeout(this.rt);try{this.ws&&this.ws.close()}catch(e){}}}
+const MQURLS=()=>window.MQURLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+// Link: several brokers at once, dedupe, chunking; side = 'tv'|'pad'
+class Link{constructor(room,side,onmsg,onstate){this.room=room;this.side=side;this.n=0;this.last={};this.parts={};this.onmsg=onmsg;this.onstate=onstate;this.mine='mtq19/'+room+'/'+side;this.peerT='mtq19/'+room+'/'+(side==='tv'?'pad':'tv');this.sid=Math.random().toString(36).slice(2,7);
+  this.cl=MQURLS().map(u=>{const c=new MQ(u,(t,s)=>this.rx(s),()=>{this.onstate&&this.onstate(this.up())});c.sub(this.mine);return c})}
+ up(){return this.cl.filter(c=>c.ok).length}
+ rx(s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||m.f===this.sid)return;const k=m.f+':'+m.n;this.seen=this.seen||new Set();if(this.seen.has(k))return;this.seen.add(k);if(this.seen.size>400)this.seen.delete(this.seen.values().next().value);
+  if(m.c){const p=this.parts[m.c]=this.parts[m.c]||{a:[],k:0};if(p.a[m.i]===undefined){p.a[m.i]=m.d;p.k++}if(p.k===m.t){delete this.parts[m.c];try{this.onmsg(JSON.parse(p.a.join('')))}catch(e){}}return}
+  this.onmsg(m.d)}
+ send(d){const s=JSON.stringify(d);const out=m=>{const j=JSON.stringify(m);for(const c of this.cl)c.pub(this.peerT,j)};
+  if(s.length<9000){out({f:this.sid,n:++this.n,d})}else{const id=Math.random().toString(36).slice(2,8),N=Math.ceil(s.length/8000);for(let i=0;i<N;i++)out({f:this.sid,n:++this.n,c:id,i,t:N,d:s.slice(i*8000,(i+1)*8000)})}}
+ close(){for(const c of this.cl)c.close()}}
+// connection object with the same shape the old code used
+class RConn{constructor(link){this.link=link;this.open=false;this.h={};this.peer='x'}on(e,f){(this.h[e]=this.h[e]||[]).push(f)}emit(e,a){(this.h[e]||[]).forEach(f=>f(a))}send(d){if(this.open)this.link.send(d)}close(){if(this.open){this.open=false;try{this.link.send({t:'bye'})}catch(e){}this.emit('close')}}}
+function tvStart(){if(TV&&TV.link)try{TV.link.close()}catch(e){}
+ const code=String(1000+Math.floor(Math.random()*9000))+Math.random().toString(36).slice(2,6);TV={link:null,code,conn:null,last:'',lastS:''};let shown=false,rc=null,seen=0;
+ const mk=()=>{const c=new RConn(TV.link);c.open=true;c.on('close',()=>{if(TV.conn===c){TV.conn=null;document.body.classList.remove('tv');_toastO('انقطع الريموت 📱',2500)}});return c};
+ TV.link=new Link(code,'tv',m=>{seen=Date.now();if(m.t==='hello'){if(!TV.conn){const c=mk();TV.conn=c;c.on('data',tvRecv);document.body.classList.add('tv');$('#tvov').classList.remove('on');_toastO('📱 الريموت متصل ✅',2500);TV.last='';TV.lastS=''}TV.link.send({t:'welcome'})}
+   else if(m.t==='bye'){if(TV.conn)TV.conn.close()}else if(TV.conn)TV.conn.emit('data',m)},n=>{if(n>0&&!shown){shown=true;tvShowQR(code)}});
+ setInterval(()=>{if(TV.conn&&Date.now()-seen>9000)TV.conn.close()},3000);
+ setTimeout(()=>{if(!shown)_toastO('ما قدرت أتصل بخدمة الريموت — تأكد من النت',3000)},8000)}
 function tvShowQR(code){const url=location.href.split('#')[0].split('?')[0]+'?pad='+code;$('#tvUrl').textContent=url;$('#tvCode').textContent=code;const im=$('#tvQR');im.style.display='';im.onerror=()=>{im.style.display='none'};im.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&data='+encodeURIComponent(url);$('#tvov').classList.add('on')}
 function tvRecv(d){try{if(d.t==='in'){inp.gas=d.g;inp.brake=d.b;inp.hb=d.h;inp.left=d.l;inp.right=d.r;if(d.sm==='wheel'){G.smode='wheel';G.wheelAng=d.w}else if(G.smode==='wheel'&&d.sm)G.smode='arrows'}
  else if(d.t==='ev'){if(PADBTN.includes(d.id))tapEl($('#'+d.id))}
@@ -1706,18 +1740,16 @@ setInterval(()=>{try{tvPush()}catch(e){}},250);
 // ---------- phone (pad) side
 function padInit(code){window.PADMODE=true;document.body.classList.add('pad');$('#gl').style.display='none';$('#hud').style.display='none';const host=document.createElement('div');host.id='padHost';document.body.appendChild(host);
  const st=document.createElement('div');st.id='padSt';st.textContent='📱 جاري الاتصال بالتلفزيون…';document.body.appendChild(st);
- netLoad(ok=>{if(!ok){st.textContent='ما قدرت أتصل — تأكد من النت';return}const pr=new Peer(undefined,PCFG);PD={peer:pr,conn:null,last:''};
-  let tries=0,done=false;const say=t=>{if(!done){st.style.opacity=1;st.textContent=t}};
-  const go=()=>{if(done)return;tries++;say('📡 أبحث عن التلفزيون… محاولة '+tries+' (الرمز '+code+')');const c=pr.connect(TVP+code,{reliable:true});PD.conn=c;
-   const to=setTimeout(()=>{if(!c.open&&!done){let s='';try{s=c.peerConnection?c.peerConnection.iceConnectionState:'؟'}catch(_){}say('⏳ ما وصلت للتلفزيون (حالة الشبكة: '+s+') — أعيد المحاولة…');try{c.close()}catch(_){}if(tries<8)setTimeout(go,1500);else say('❌ تعذر الوصول للتلفزيون بعد 8 محاولات (حالة الشبكة: '+s+'). أعد فتح اللعبة بالتلفزيون وامسح الرمز الجديد.')}},9000);
-   c.on('open',()=>{done=true;clearTimeout(to);st.textContent='✅ متصل بالتلفزيون — أنت الريموت';st.style.opacity=1;setTimeout(()=>{st.style.opacity=.35},2500);padLoop()});c.on('data',padRecv);c.on('close',()=>{if(done){st.style.opacity=1;st.textContent='انقطع الاتصال — افتح الرابط من جديد'}});c.on('error',x=>{say('تعذر الاتصال: '+(x&&x.type||''))})};
-  pr.on('open',()=>{say('✅ وصلت للخدمة — أبحث عن التلفزيون…');go()});pr.on('disconnected',()=>{try{pr.reconnect()}catch(_){}});
-  pr.on('error',e=>{if(e.type==='peer-unavailable'&&!done&&tries<8){say('التلفزيون ما ظهر بعد… أعيد المحاولة ('+tries+')');setTimeout(go,2000)}else say('خطأ: '+e.type+' — تأكد من الرمز '+code)})});
+ {let done=false,tries=0,seen=0;const c=new RConn(null);PD={link:null,conn:c,last:''};
+  const L=new Link(code,'pad',m=>{seen=Date.now();if(m.t==='welcome'){if(!done){done=true;c.open=true;st.textContent='✅ متصل بالتلفزيون — أنت الريموت';st.style.opacity=1;setTimeout(()=>{st.style.opacity=.35},2500);padLoop()}}else if(m.t==='bye'){c.open=false;done=false;st.style.opacity=1;st.textContent='التلفزيون قطع الاتصال'}else padRecv(m)},n=>{if(!done)st.textContent=n>0?'📡 وصلت للخدمة — أبحث عن التلفزيون…':'⏳ أتصل بخدمة الريموت…'});
+  c.link=L;PD.link=L;
+  const hello=()=>{if(done&&Date.now()-seen>9000){done=false;c.open=false;st.style.opacity=1;st.textContent='📡 انقطع — أعيد الاتصال…'}if(!done){tries++;L.send({t:'hello'});if(tries>12&&tries%6===0)st.textContent='⏳ ما لقيت التلفزيون بعد — تأكد إن اللعبة مفتوحة عليه وإن الرمز جديد ('+L.up()+' خادم)'}else if(Math.random()<.5)L.send({t:'ping'})};
+  setInterval(hello,1500);hello()}
  for(const i of PADBTN){const e=$('#'+i);if(!e)continue;e.addEventListener('pointerdown',ev=>{if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'ev',id:i});if(i==='bSm'){return}ev.stopImmediatePropagation();ev.preventDefault();e.classList.add('on');setTimeout(()=>e.classList.remove('on'),120);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true)}
  const fa=$('#fact');fa.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.ctl');if(!b)return;const i=[...fa.children].indexOf(b);if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'fact',i});try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},true);
  host.addEventListener('click',ev=>{const e=ev.target.closest('[data-ri]');if(!e)return;if(PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'tap',i:+e.dataset.ri});try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
  host.addEventListener('input',ev=>{const e=ev.target.closest('[data-ri]');if(e&&PD&&PD.conn&&PD.conn.open)PD.conn.send({t:'txt',i:+e.dataset.ri,v:e.value})})}
-function padLoop(){let last='';setInterval(()=>{if(!PD||!PD.conn||!PD.conn.open)return;const w=G.smode==='wheel'?G.wheelAng:0,s=JSON.stringify({g:inp.gas,b:inp.brake,h:inp.hb,l:inp.left||(inp.key.ArrowLeft?1:0),r:inp.right||(inp.key.ArrowRight?1:0),sm:G.smode,w:Math.round(w)});if(s!==last||Math.random()<.1){last=s;PD.conn.send({t:'in',...JSON.parse(s)})}},50)}
+function padLoop(){if(window._pl)return;window._pl=1;let last='';setInterval(()=>{if(!PD||!PD.conn||!PD.conn.open)return;const w=G.smode==='wheel'?G.wheelAng:0,s=JSON.stringify({g:inp.gas,b:inp.brake,h:inp.hb,l:inp.left||(inp.key.ArrowLeft?1:0),r:inp.right||(inp.key.ArrowRight?1:0),sm:G.smode,w:Math.round(w)});if(s!==last||Math.random()<.1){last=s;PD.conn.send({t:'in',...JSON.parse(s)})}},50)}
 function padRecv(d){if(d.t==='ov'){const h=$('#padHost');h.innerHTML=d.html||''}
  else if(d.t==='toast'){_toastO(d.x,1800);try{navigator.vibrate&&/اصطدم|💥/.test(d.x)&&navigator.vibrate(60)}catch(_){}}
  else if(d.t==='st'){for(const i in d.vis){const e=$('#'+i);if(e&&i!=='bNit'&&i!=='bHorn'&&i!=='bCam'&&i!=='bSm'&&i!=='bFix'&&i!=='bMenu'&&i!=='gD'&&i!=='gR')e.style.display=d.vis[i]?'flex':'none'}
@@ -1730,7 +1762,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.8';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.9';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
