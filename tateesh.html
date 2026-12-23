@@ -1730,9 +1730,10 @@ function tvShowQR(code){const url=location.href.split('#')[0].split('?')[0]+'?pa
 function tvRecv(d){try{if(d.t==='in'){inp.gas=d.g;inp.brake=d.b;inp.hb=d.h;inp.left=d.l;inp.right=d.r;if(d.sm==='wheel'){G.smode='wheel';G.wheelAng=d.w}else if(G.smode==='wheel'&&d.sm)G.smode='arrows'}
  else if(d.t==='ev'){if(PADBTN.includes(d.id))tapEl($('#'+d.id))}
  else if(d.t==='fact'){const e=$('#fact').children[d.i];if(e)e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))}
- else if(d.t==='tap'){const e=document.querySelector('[data-ri="'+d.i+'"]');if(e){audioInit();e.click()}}
- else if(d.t==='txt'){const e=document.querySelector('[data-ri="'+d.i+'"]');if(e&&'value' in e){e.value=d.v;e.dispatchEvent(new Event('input',{bubbles:true}))}}}catch(e){console.error(e)}}
-function tvPush(){if(!TV||!TV.conn||!TV.conn.open)return;const ovs=[...document.querySelectorAll('.ov.on,#tp.on')].filter(e=>e.id!=='tvov'),top=ovs[ovs.length-1];let html='',id='';
+ else if(d.t==='tap'){const e=_ovTop()&&_ovTop().querySelector('[data-ri="'+d.i+'"]');if(e){audioInit();e.click()}}
+ else if(d.t==='txt'){const e=_ovTop()&&_ovTop().querySelector('[data-ri="'+d.i+'"]');if(e&&'value' in e){e.value=d.v;e.dispatchEvent(new Event('input',{bubbles:true}))}}}catch(e){console.error(e)}}
+function _ovTop(){const o=[...document.querySelectorAll('.ov.on,#tp.on')].filter(e=>e.id!=='tvov');return o[o.length-1]||null}
+function tvPush(){if(!TV||!TV.conn||!TV.conn.open)return;const top=_ovTop();document.querySelectorAll('[data-ri]').forEach(x=>{if(!top||!top.contains(x))delete x.dataset.ri});let html='',id='';
  if(top){top.querySelectorAll('.chip,.tg,.btn,button,.hc,#tabs b,.swt,.row b,input,.tb,.bt,.pb').forEach((e,i)=>{e.dataset.ri=i});html=top.outerHTML;id=top.id}
  if(html!==TV.last){TV.last=html;TV.conn.send({t:'ov',id,html})}
  const vis={};for(const i of PADBTN){const e=$('#'+i);vis[i]=e?(getComputedStyle(e).display!=='none'?1:0):0}
@@ -1764,7 +1765,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.11';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.12';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
