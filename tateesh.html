@@ -1766,7 +1766,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.19';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.20';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
@@ -2835,4 +2835,4 @@ function tapAt(sx,sy){const w=s2w(sx,sy);let best=null,bd=1e9;const P=typeof all
  showCard();try{beep(660,.08,'sine',.08)}catch(e){}}
 })();
 
-</script><script src="tateesh-battle.js?v=1919"></script></body></html>
+</script><script src="tateesh-battle.js?v=1920"></script></body></html>
