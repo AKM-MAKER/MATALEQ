@@ -3,7 +3,7 @@
 // ===== v19.18: car battle — roof gun, bombs, reload, energy bar, solo/teams, online + bots =====
 // Loaded after tateesh.html's main script; shares its globals (G, car, NET, H, V, MB ...).
 (function(){
-const DUR=300,CD=4,MAG=50,GUN={rate:.085,dmg:.75,range:130,rl:1.7,v:210},BMB={dmg:18,g:22,cd:.8,start:3,max:6,r:9.5,regen:11};
+const DUR=300,CD=4,MAG=50,GUN={rate:.085,dmg:.75,range:130,rl:1.7,v:300},BMB={dmg:18,g:22,cd:.8,start:3,max:6,r:9.5,regen:11};
 const now=()=>performance.now()/1000,wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a},warn=e=>console.warn('battle',e);
 const BI={f:0,sa:0,sr:0,ax:null}; // sa/sr: joystick angle (0 = up) and push 0..1
 const BT={ar:290,on:false,ids:[],P:{},bots:[],R:[],TR:[],FX:[],SP:[],SH:[],K:[],pend:null,t0:0,cx:0,cz:0,seed:1,bm:0,bg:0,am:MAG,rl:0,gt:0,rcd:0,agg:0,hq:{},tgt:null,ls:0,ty:{},endAt:0,over:false,online:false};
@@ -204,14 +204,18 @@ function fxTick(dt){
   if(q.sp>14&&!q.sv&&q.mz&&alive(id)&&Math.random()<dt*14)addP({p:q.mz.slice(),v:[0,1.1,0],t:0,L:.9,s:.2,a:.3,c:[.75,.75,.75]});
   if(q.tyT!=null&&id!==ME()){const c=BT.ty[id]==null?q.tyT:BT.ty[id];BT.ty[id]=wrapA(c+wrapA(q.tyT-c)*(1-Math.exp(-dt*12)))}
   const e=ent(id),tg=id===ME()?BT.tgt:(BT.bots.find(b=>b.pid===id)||{}).tg||q.tgR,te=tg&&alive(tg)&&ent(tg);let w=0;if(e&&te)w=clamp(Math.atan2(hitY(te)-hitY(e)-1,Math.hypot(te.x-e.x,te.z-e.z)),-.3,.35);q.pt=(q.pt||0)+(w-(q.pt||0))*(1-Math.exp(-dt*8))}}
-// joystick driving. Speed comes only from the push, so every car is equal: half = 130 km/h, full = 165, nitro +35
-let rev=false;const KMH=k=>k<.55?lerp(35,130,k/.55):lerp(130,165,(k-.55)/.45);
+// joystick driving. Speed comes only from the push, so every car is equal: half = 160 km/h, full = 260, nitro +60
+// pushing against a rock or a car: swing the nose round it instead of grinding to a halt
+let hug=0,side=1;function unstick(k,st,dt){if(k<=0||rev||car.air){hug=0;return}const f=[Math.sin(car.yaw),Math.cos(car.yaw)];let bx=0,bz=0,bd=1e9;const see=(x,z,r)=>{const dx=x-car.x,dz=z-car.z,d=Math.hypot(dx,dz),g=d-r;if(g<1.1&&g<bd&&(dx*f[0]+dz*f[1])/(d||1)>.15){bd=g;bx=dx/(d||1);bz=dz/(d||1)}};
+ for(const q of colliders)if(Math.abs(q.x-car.x)<q.r+4&&Math.abs(q.z-car.z)<q.r+4)see(q.x,q.z,q.r+1.5);for(const id of BT.ids)if(id!==ME()){const e=ent(id);if(e)see(e.x,e.z,3.5)}
+ if(bd>1e8){hug=Math.max(0,hug-dt*2);return}const cr=bx*f[1]-bz*f[0];if(hug<=0)side=Math.abs(st)>.2?-Math.sign(st):cr>0?-1:1;hug=.35;car.yaw+=side*1.6*(.4+bx*f[0]+bz*f[1])*dt;{const m=10*dt;car.x+=f[1]*side*m;car.z-=f[0]*side*m}if(car.sp<0)car.sp*=Math.exp(-dt*14)}
+let rev=false;const KMH=k=>k<.55?lerp(50,160,k/.55):lerp(160,260,(k-.55)/.45);
 function drive(dt){if(G.smode!=='wheel')G.smode='wheel';const ok=alive(ME())&&elapsed()>=0&&!BT.over,k=ok?BI.sr:0,a=BI.sa,aa=Math.abs(a);let st=0,tv=0;
  inp.gas=inp.brake=inp.hb=inp.left=inp.right=0;
- if(k>0){rev=aa>(rev?2.2:2.62);if(rev){tv=-11*k;st=clamp(Math.sin(a)*1.6,-1,1)}else{const x=clamp((aa-.09)/1.15,0,1);st=Math.sign(a)*Math.pow(x,1.15);tv=KMH(k)/3.6*(1-.3*Math.abs(st))+(car.nit>0?35/3.6:0)}}else rev=false;
- G.wheelAng=st*95;const keys=inp.key.ArrowUp||inp.key.KeyW||inp.key.ArrowDown||inp.key.KeyS;if(!ok||car.air||(k===0&&keys))return;
- const w=rev?'R':'D';if(G.gear!==w&&(k>0))setGear(w);car.sp+=clamp(tv-car.sp,-(k>0?34:24)*dt,(car.nit>0?30:21)*dt);
- if(!rev&&Math.abs(car.sp)>2)car.yaw-=st*.8*clamp(car.sp/12,0,1)*dt}
+ if(k>0){rev=aa>(rev?2.2:2.62);if(rev){tv=-11*k;st=clamp(Math.sin(a)*1.6,-1,1)}else{const x=clamp((aa-.09)/1.15,0,1);st=Math.sign(a)*Math.pow(x,1.15);tv=KMH(k)/3.6*(1-.32*Math.abs(st))+(car.nit>0?60/3.6:0)}}else rev=false;
+ unstick(k,st,dt);G.wheelAng=st*95;const keys=inp.key.ArrowUp||inp.key.KeyW||inp.key.ArrowDown||inp.key.KeyS;if(!ok||car.air||(k===0&&keys))return;
+ const w=rev?'R':'D';if(G.gear!==w&&(k>0))setGear(w);car.sp+=clamp(tv-car.sp,-(k>0?48:36)*dt,(car.nit>0?48:34)*dt);
+ if(!rev&&Math.abs(car.sp)>2)car.yaw-=st*(.8+.5*clamp((car.sp-36)/36,0,1))*clamp(car.sp/12,0,1)*dt}
 function meFire(dt){BT.rcd=Math.max(0,BT.rcd-dt);const me=ME(),ok=alive(me)&&!BT.over&&elapsed()>=0;
  if(BT.rl>0){BT.rl-=dt;if(BT.rl<=0){BT.rl=0;BT.am=MAG}}if(BT.bm<BMB.max&&(BT.bg+=dt)>=BMB.regen){BT.bg=0;BT.bm++}
  const dir=BI.ax==null?null:wrapA(G.camYaw-BI.ax);BT.ls-=dt;if(BT.ls<=0){BT.ls=.1;BT.tgt=alive(me)?pick(me,GUN.range,dir==null?3.2:.42,dir):null}
@@ -228,7 +232,7 @@ function botTick(b,dt){const p=BT.P[b.pid];b.y=lerp(b.y,H(b.x,b.z),1-Math.exp(-d
  if(p.hp<45){let bk=null,bd=130;for(const k of BT.K)if(k.k==='h'&&now()>k.off){const d=Math.hypot(k.x-b.x,k.z-b.z);if(d<bd){bd=d;bk=k}}if(bk){tx=bk.x;tz=bk.z}}
  if(Math.hypot(b.x-BT.cx,b.z-BT.cz)>BT.ar-25||H(b.x+Math.sin(b.yaw)*14,b.z+Math.cos(b.yaw)*14)<.4){tx=BT.cx;tz=BT.cz}
  const da=wrapA(Math.atan2(tx-b.x,tz-b.z)-b.yaw);b.yaw+=clamp(da,-1,1)*Math.min(1,dt*2.9);b.st=lerp(b.st,clamp(da*.6,-.5,.5),1-Math.exp(-dt*8));
- const n=NRM(b.x,b.z,2),vm=(Math.abs(da)>1?17:31)*clamp(1-(Math.hypot(n[0],n[2])-.15)*.8,.55,1);b.sp=lerp(b.sp,vm,1-Math.exp(-dt*1.1));b.x+=Math.sin(b.yaw)*b.sp*dt;b.z+=Math.cos(b.yaw)*b.sp*dt;b.ws+=b.sp*dt/.4;
+ const n=NRM(b.x,b.z,2),vm=(Math.abs(da)>1?21:42)*clamp(1-(Math.hypot(n[0],n[2])-.15)*.8,.55,1);b.sp=lerp(b.sp,vm,1-Math.exp(-dt*1.1));b.x+=Math.sin(b.yaw)*b.sp*dt;b.z+=Math.cos(b.yaw)*b.sp*dt;b.ws+=b.sp*dt/.4;
  for(const q of colliders){const ex=b.x-q.x,ez=b.z-q.z,rr=q.r+1.7;if(ex*ex+ez*ez<rr*rr){const d=Math.sqrt(ex*ex+ez*ez)||1;b.x=q.x+ex/d*rr;b.z=q.z+ez/d*rr;b.sp*=.92;b.yaw+=b.orb*dt*2}}
  for(const id of BT.ids){if(id===b.pid||id==='me')continue;const e=ent(id);if(!e)continue;const ex=b.x-e.x,ez=b.z-e.z,d=Math.hypot(ex,ez);if(d<4.2&&d>.01){const o=(4.2-d)*.5;b.x+=ex/d*o;b.z+=ez/d*o;e.x-=ex/d*o;e.z-=ez/d*o;b.sp*=.96}}
  const cy=BT.ty[b.pid]==null?b.yaw:BT.ty[b.pid],w=te?Math.atan2(te.x-b.x,te.z-b.z):b.yaw;BT.ty[b.pid]=cy+wrapA(w-cy)*(1-Math.exp(-dt*6));
