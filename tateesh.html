@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>تطعيس الكشتة</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="تطعيس"><link rel="manifest" href="tateesh.webmanifest"><link rel="apple-touch-icon" href="icon.png"><title>تطعيس الكشتة</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1410;font-family:"Noto Kufi Arabic","Tajawal",system-ui,-apple-system,sans-serif;color:#f4ebda;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 canvas#hud{position:fixed;inset:0;pointer-events:none}
@@ -1766,7 +1766,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.21';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.22';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
@@ -2835,4 +2835,24 @@ function tapAt(sx,sy){const w=s2w(sx,sy);let best=null,bd=1e9;const P=typeof all
  showCard();try{beep(660,.08,'sine',.08)}catch(e){}}
 })();
 
-</script><script src="tateesh-battle.js?v=1921"></script></body></html>
+</script><style>
+/* notch / rounded corners, and very short screens (Safari with its bars showing) */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+#tl{left:max(8px,calc(var(--sl) - 14px))}#tr{right:max(8px,calc(var(--sr) - 14px))}
+#arrows{left:max(14px,calc(var(--sl) - 16px))}#wheel{left:max(18px,calc(var(--sl) - 16px))}#right{right:max(14px,calc(var(--sr) - 16px))}
+#act,#fact{margin-left:max(0px,calc(var(--sl) - 30px))}
+#menu{padding-left:max(10px,calc(var(--sl) - 10px));padding-right:max(10px,calc(var(--sr) - 10px))}
+#btd{left:max(0px,calc(var(--sl) - 24px))!important}#btw{right:max(0px,calc(var(--sr) - 24px))!important}
+@media (max-height:345px){
+#tr{flex-direction:row!important;align-items:flex-start!important;zoom:.78;gap:8px!important}#spdb{margin:0!important}#zone{display:none!important}
+#right{zoom:.82}#arrows,#wheel{zoom:.88}#act{zoom:.9}
+body.btl #tl .ctl:not(#bMenu):not(#bCam):not(#bExit):not(#bRadio){display:none!important}
+body.btl #mission{top:6px!important}#bth{top:42px!important}
+#btd{height:68vh!important}#btw{transform:scale(.84);transform-origin:100% 100%}
+#menu .box,.ov .box{max-height:98vh;overflow:auto}#btc .btn{padding:8px!important;margin-top:7px!important;font-size:18px!important}}
+#a2h .box{max-width:500px}#a2h ol{margin:8px 0;padding-inline-start:26px;font-size:16px;font-weight:700;line-height:1.75}#a2h h1{font-size:20px;margin:0}#a2h p{margin:4px 0;font-size:13px}
+</style><div class="ov" id="a2h" style="z-index:70"><div class="box"><h1>📲 العبها شاشة كاملة</h1><p>الآيفون ما يخفي شريط سفاري إلا إذا ضفت اللعبة للشاشة الرئيسية. مرة وحدة بس:</p><ol><li>اضغط زر المشاركة <svg width="17" height="20" viewBox="0 0 17 20" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7H2v11.5h13V7h-3M8.5 13V1.5M5 5l3.500-3.500L12 5"/></svg> في سفاري (أو ••• ثم مشاركة)</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>خل «فتح كتطبيق ويب» شغّال، ثم «إضافة»</li><li>افتح اللعبة من الأيقونة الجديدة</li></ol><button class="btn" id="a2x">فهمت، بلعب من هنا الحين</button></div></div>
+<script>(function(){try{const ip=/iPhone|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches;if(!ip||app||window.PADMODE)return;
+const o=document.getElementById('a2h'),show=()=>o.classList.add('on');document.getElementById('a2x').onclick=()=>{o.classList.remove('on');try{localStorage.setItem('a2h','1')}catch(e){}};
+const m=document.querySelector('#menu .box h1');if(m){const b=document.createElement('button');b.className='btn';b.id='a2b';b.textContent='📲 شاشة كاملة للآيفون';b.style.cssText='background:#2a5d8f;padding:6px 14px;font-size:14px;width:auto;margin:4px auto;display:block';b.onclick=show;m.after(b)}
+let seen=null;try{seen=localStorage.getItem('a2h')}catch(e){}if(!seen)show()}catch(e){console.warn('a2h',e)}})();</script><script src="tateesh-battle.js?v=1922"></script></body></html>

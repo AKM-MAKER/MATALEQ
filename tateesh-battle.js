@@ -28,7 +28,7 @@ body.btl #toast{right:auto!important;left:8px;top:96px!important}
 #bKn{position:absolute;left:33px;top:33px;width:52px;height:52px;border-radius:50%;background:rgba(215,50,38,.92);border:2px solid #fff;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:24px}
 #bBmb{right:148px;bottom:16px;width:68px;height:68px;background:rgba(214,120,20,.85)}
 #bRl{right:142px;bottom:92px;width:56px;height:56px;background:rgba(40,110,180,.85)}
-#bN2{right:78px;bottom:144px;width:52px;height:52px;background:rgba(240,160,20,.85)}
+#bN2{right:86px;bottom:140px;width:52px;height:52px;background:rgba(240,160,20,.85)}
 body.tv #btd,body.tv #btw{display:none!important}
 #bth{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:4;display:none;pointer-events:none;background:rgba(20,30,24,.8);border:1.5px solid rgba(242,217,141,.7);border-radius:10px;padding:2px 7px 4px;width:118px;color:#fff;font:800 11px system-ui;direction:rtl;text-align:center}
 #bth .hb{height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px;direction:ltr}#bth .hb i{display:block;height:100%;width:100%;background:#3fd37f;transform-origin:left}
@@ -52,9 +52,9 @@ let dp=null,fp=null,jx=0,jy=0;const JR=58;
 function jsHome(){jsB.style.left=jsB.style.top=jsB.style.bottom='';jsK.style.transform=''}
 const jMove=e=>{let x=e.clientX-jx,y=e.clientY-jy,R=Math.hypot(x,y);if(R>JR*1.35){const k=1-JR*1.35/R;jx+=x*k;jy+=y*k;x=e.clientX-jx;y=e.clientY-jy;R=JR*1.35;jsPut()}
  const k=Math.min(1,JR/(R||1));jsK.style.transform=`translate(${x*k}px,${y*k}px)`;R<9?setStick(0,0):setStick(Math.atan2(x,-y),Math.min(1,R/JR))};
-const jsPut=()=>{const q=btd.getBoundingClientRect();jsB.style.left=(jx-q.left-78)+'px';jsB.style.top=(jy-q.top-78)+'px';jsB.style.bottom='auto'};
+const jsPut=()=>{const q=btd.getBoundingClientRect();jsB.style.left=(jx-q.left-75)+'px';jsB.style.top=(jy-q.top-75)+'px';jsB.style.bottom='auto'};
 btd.addEventListener('pointerdown',e=>{if(dp!=null)return;e.preventDefault();audioInit();dp=e.pointerId;try{btd.setPointerCapture(dp)}catch(_){}
- const q=btd.getBoundingClientRect(),hx0=q.left+100,hy0=q.bottom-96;if(Math.hypot(e.clientX-hx0,e.clientY-hy0)<JR+20){jx=hx0;jy=hy0}else{jx=clamp(e.clientX,q.left+70,q.right-30);jy=clamp(e.clientY,q.top+40,q.bottom-60)}jsPut();jMove(e)});
+ const q=btd.getBoundingClientRect(),hx0=q.left+97,hy0=q.bottom-93;if(Math.hypot(e.clientX-hx0,e.clientY-hy0)<JR+20){jx=hx0;jy=hy0}else{jx=clamp(e.clientX,q.left+70,q.right-30);jy=clamp(e.clientY,q.top+40,q.bottom-60)}jsPut();jMove(e)});
 btd.addEventListener('pointermove',e=>{if(e.pointerId===dp)jMove(e)});
 for(const k of['pointerup','pointercancel','lostpointercapture'])btd.addEventListener(k,e=>{if(e.pointerId===dp){dp=null;setStick(0,0);jsHome()}});
 // fire stick: hold = auto-aim at the nearest enemy, drag = aim by hand
