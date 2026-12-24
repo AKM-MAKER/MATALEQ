@@ -1766,7 +1766,7 @@ if(!PADQ){$('#bTV').addEventListener('click',()=>tvStart());$('#tvClose').addEve
  setTimeout(()=>tvStart(),1200)})();
 
 // version tag + always-visible TV button (reachable even if the menu can't scroll)
-(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.15';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
+(function(){if(PADQ)return;const d=document.createElement('div');d.id='verTag';d.textContent='v19.18';d.style.cssText='position:fixed;bottom:4px;left:6px;font:11px sans-serif;color:#888;z-index:5;pointer-events:none';document.body.appendChild(d);
  const b=document.createElement('div');b.id='tvFab';b.textContent='📺';b.style.cssText='position:fixed;top:8px;left:8px;z-index:120;width:44px;height:44px;border-radius:50%;background:#5a2d82;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer';b.addEventListener('click',()=>tvStart());document.body.appendChild(b)})();
 // ===== calmer notifications =====
 (function(){const o=toast;let lastT='',lastAt=0;toast=function(t,ms){const n=performance.now();if(t===lastT&&n-lastAt<5000)return;lastT=t;lastAt=n;o(t,Math.min(ms||2600,2000))}})();
@@ -1797,7 +1797,7 @@ window.setCine=setCine;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)un()});
  setInterval(()=>{try{if(AC&&AC.state!=='running'&&!document.hidden)AC.resume()}catch(e){}},1500)})();
 // ===== exit-to-game-menu button =====
-function exitToMenu(){try{if(RACE.on)clearRace()}catch(e){}try{$('#panel').classList.remove('on')}catch(e){}G.run=false;try{closeTalk&&closeTalk()}catch(e){}if(G.cine)setCine(false);$('#menu').classList.add('on');buildMenu();setTimeout(fitMenu,50)}
+function exitToMenu(){try{if(RACE.on)clearRace()}catch(e){}try{$('#panel').classList.remove('on')}catch(e){}G.run=false;try{closeTalk&&closeTalk()}catch(e){}G.run=false;if(G.cine)setCine(false);$('#menu').classList.add('on');buildMenu();setTimeout(fitMenu,50)}
 (function(){const b=document.createElement('div');b.className='ctl sm';b.id='bExit';b.textContent='🚪';b.title='خروج للقائمة';const tl=document.getElementById('tl');if(tl)tl.insertBefore(b,tl.firstChild);
  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();exitToMenu()},true);
  const pc=document.getElementById('pClose');if(pc){const x=document.createElement('button');x.className='btn';x.id='pExit';x.style.cssText='background:#b3261e;margin:6px 0';x.textContent='🚪 خروج لقائمة تطعيس الكشتة';x.onclick=exitToMenu;pc.parentNode.insertBefore(x,pc.nextSibling)}})();
@@ -2459,7 +2459,7 @@ function tabG(B){B.appendChild($$('h3','','🏆 مهمات جماعية (أون�
  if(!NET.host)return B.appendChild($$('p','','انتظر المضيف يبدأ المهمة 👀'));
  const n=Object.keys(NET.players).length+1;
  for(const[k,t]of[['dash','🏁 أول واحد يوصل للمكان ('+n+' لاعبين)'],['cps','📍 سباق ٥ نقاط بالترتيب ('+n+' لاعبين)'],['drift','🌪️ تحدي الدرفت ٦٠ ثانية'],['jump','🦘 أطول قفزة ٦٠ ثانية'],['speed','⚡ أعلى سرعة ٤٥ ثانية'],['dist','🛣️ أبعد مسافة ٦٠ ثانية']]){const b=$$('span','bt',t);b.style.display='block';b.style.margin='6px 0';b.onclick=()=>{tp.classList.remove('on');gmStartHost(k)};B.appendChild(b)}
- const c=$$('span','bt','🚓 ملاحقة: صيد وهروب (مع ترتيب)');c.style.display='block';c.onclick=()=>{tp.classList.remove('on');chStartHost()};B.appendChild(c)}
+ const w=$$('span','bt o','⚔️ معركة السيارات ('+n+' لاعبين)');w.style.display='block';w.style.margin='6px 0';w.onclick=()=>{tp.classList.remove('on');window.BATTLE&&BATTLE.begin()};B.appendChild(w);const c=$$('span','bt','🚓 ملاحقة: صيد وهروب (مع ترتيب)');c.style.display='block';c.onclick=()=>{tp.classList.remove('on');chStartHost()};B.appendChild(c)}
 
 window.V16={GM,gmTick,policeStart,PO,CH,setWx,chApply,snapShot,dq,give,chStartHost};
 if(SV.wx&&WXD[SV.wx])setWx(SV.wx);
@@ -2835,4 +2835,4 @@ function tapAt(sx,sy){const w=s2w(sx,sy);let best=null,bd=1e9;const P=typeof all
  showCard();try{beep(660,.08,'sine',.08)}catch(e){}}
 })();
 
-</script></body></html>
+</script><script src="tateesh-battle.js?v=1918"></script></body></html>
